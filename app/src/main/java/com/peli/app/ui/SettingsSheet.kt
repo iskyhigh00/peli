@@ -1,5 +1,6 @@
 package com.peli.app.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -59,11 +62,27 @@ private fun SettingRow(
     }
 }
 
-/** Título de un grupo de ajustes, con un divisor encima. */
+/** Cabecera de un grupo de ajustes: se toca para abrirlo o cerrarlo y, cerrado, resume lo configurado en una línea. */
 @Composable
-private fun SettingsSection(title: String) {
-    HorizontalDivider(Modifier.padding(top = SectionSpacing, bottom = ItemSpacing))
-    Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+private fun SettingsSection(title: String, summary: String, open: Boolean, onClick: () -> Unit) {
+    HorizontalDivider(Modifier.padding(top = SectionSpacing))
+    Row(
+        Modifier.fillMaxWidth().clickable(onClickLabel = if (open) "Cerrar $title" else "Abrir $title", onClick = onClick).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            if (!open && summary.isNotBlank()) {
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        androidx.compose.material3.Icon(
+            if (open) androidx.compose.material.icons.Icons.Default.KeyboardArrowUp else androidx.compose.material.icons.Icons.Default.KeyboardArrowDown,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** Ajustes: de qué fuentes mostrar valoraciones y reseñas, versión y búsqueda de actualización. */
@@ -121,14 +140,37 @@ fun SettingsSheet(
                 .padding(bottom = SectionSpacing),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            SettingsSection("Cuenta y pareja")
+            // Un solo grupo abierto a la vez; todos cerrados al entrar (lo que ya está configurado no estorba).
+            var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+            fun toggle(name: String) { open = if (open == name) null else name }
+            val nick by vm.partnerName.nickname.collectAsState()
+            val trailerLang by vm.detail.trailerLang.collectAsState()
+            val serverUrl by vm.server.url.collectAsState()
+            val serverKey by vm.server.key.collectAsState()
+            val serverStatus by vm.server.status.collectAsState()
+            val serverIds by vm.server.ids.collectAsState()
+            val sharedIds by vm.server.shared.collectAsState()
+            val lastSync by vm.server.lastSync.collectAsState()
+            var nowMs by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                while (true) { kotlinx.coroutines.delay(30_000); nowMs = System.currentTimeMillis() }
+            }
+            val languageName = com.peli.app.data.Lang.options.firstOrNull { it.first == language }?.second.orEmpty()
+            val serverSummary = when {
+                serverKey.isNotBlank() && serverIds.isNotEmpty() ->
+                    "${serverIds.size} películas" + if (lastSync > 0L) " · actualizado ${com.peli.app.data.Jellyfin.ago(nowMs, lastSync)}" else ""
+                serverKey.isBlank() && sharedIds.isNotEmpty() -> "Biblioteca de tu amigo: ${sharedIds.size} películas"
+                else -> "Sin configurar"
+            }
+            val alertsOn = listOf(remindersOn, recsOn, petsOn, weekendOn).count { it }
+            SettingsSection("Cuenta y pareja", if (nick.isBlank()) "Sin apodo para tu pareja" else "Apodo: $nick", open == "cuenta") { toggle("cuenta") }
+            if (open == "cuenta") {
             if (vm.googleAvailable) {
                 val syncError by vm.syncError.collectAsState()
                 Text("Cuenta y amigos", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = ItemSpacing))
                 com.peli.app.ui.components.GlassCard { AccountCardContent(vm, syncError) }
             }
             Text("Apodo de la pareja", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-            val nick by vm.partnerName.nickname.collectAsState()
             androidx.compose.material3.OutlinedTextField(
                 value = nick,
                 onValueChange = vm.partnerName::set,
@@ -155,7 +197,9 @@ fun SettingsSheet(
             if (welcomeText.isNotBlank()) {
                 TonalButton("Vista previa", { onDismiss(); vm.welcome.splashVisible.value = true }, Modifier.fillMaxWidth())
             }
-            SettingsSection("Avisos")
+            }
+            SettingsSection("Avisos", "$alertsOn de 4 activos", open == "avisos") { toggle("avisos") }
+            if (open == "avisos") {
             SettingRow(
                 title = "Avisos de estreno",
                 checked = remindersOn,
@@ -180,7 +224,9 @@ fun SettingsSheet(
                 enabled = true,
                 onChange = onWeekend,
             )
-            SettingsSection("Películas")
+            }
+            SettingsSection("Películas", "$languageName · tráilers: ${trailerLang.label.lowercase()}", open == "peliculas") { toggle("peliculas") }
+            if (open == "peliculas") {
             Text("Idioma de títulos y sinopsis", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
             Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.peli.app.data.Lang.options.forEach { (tag, name) ->
@@ -203,7 +249,6 @@ fun SettingsSheet(
                 )
             }
             Text("Idioma de los tráilers", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-            val trailerLang by vm.detail.trailerLang.collectAsState()
             Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.peli.app.data.TrailerLang.entries.forEach { l ->
                     androidx.compose.material3.FilterChip(
@@ -220,12 +265,15 @@ fun SettingsSheet(
                 enabled = true,
                 onChange = vm.detail::setDiscoverVideo,
             )
-            SettingsSection("Mi servidor y enlaces")
-            Text("Mi servidor Jellyfin", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-            val serverUrl by vm.server.url.collectAsState()
-            val serverKey by vm.server.key.collectAsState()
-            val serverStatus by vm.server.status.collectAsState()
-            val serverIds by vm.server.ids.collectAsState()
+            }
+            SettingsSection("Mi servidor y enlaces", serverSummary, open == "servidor") { toggle("servidor") }
+            if (open == "servidor") {
+            // La conexión (direcciones y clave) se configura una vez: queda plegada. Tu pareja no la necesita.
+            var showConnection by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.material3.TextButton(onClick = { showConnection = !showConnection }) {
+                Text(if (showConnection) "Ocultar la conexión al servidor" else "Conexión al servidor Jellyfin")
+            }
+            if (showConnection) {
             androidx.compose.material3.OutlinedTextField(
                 value = serverUrl,
                 onValueChange = vm.server::setUrl,
@@ -243,6 +291,7 @@ fun SettingsSheet(
                 singleLine = true,
                 visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
             )
+            }
             TonalButton("Actualizar servidor", { vm.server.refresh(manual = true) }, Modifier.fillMaxWidth())
             (serverStatus ?: if (serverIds.isNotEmpty()) "${serverIds.size} películas en tu servidor." else null)?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -252,16 +301,10 @@ fun SettingsSheet(
                 uploadStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             val sharedStatus by vm.server.sharedStatus.collectAsState()
-            val sharedIds by vm.server.shared.collectAsState()
             val sharedAt by vm.server.sharedAt.collectAsState()
             (sharedStatus ?: if (sharedIds.isNotEmpty()) "Biblioteca compartida por tu amigo: ${sharedIds.size} películas." else null)?.let { line ->
                 val at = if (sharedAt > 0L) " Actualizada " + java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale("es")).format(java.util.Date(sharedAt)) + "." else ""
                 Text(line + at, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            val lastSync by vm.server.lastSync.collectAsState()
-            var nowMs by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                while (true) { kotlinx.coroutines.delay(30_000); nowMs = System.currentTimeMillis() }
             }
             if (serverKey.isNotBlank()) {
             Text(
@@ -342,7 +385,14 @@ fun SettingsSheet(
                     },
                 )
             }
-            SettingsSection("La app")
+            }
+            val updateSummary = when (update) {
+                is com.peli.app.ui.features.ManualUpdate.Available -> " · hay una nueva"
+                com.peli.app.ui.features.ManualUpdate.UpToDate -> " · al día"
+                else -> ""
+            }
+            SettingsSection("La app", "Versión $APP_VERSION$updateSummary", open == "app") { toggle("app") }
+            if (open == "app") {
             Text("Versión $APP_VERSION", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             when (update) {
                 is com.peli.app.ui.features.ManualUpdate.Available -> UpdateBanner(
@@ -364,8 +414,13 @@ fun SettingsSheet(
                     TonalButton("Buscar actualización", onCheckUpdate, Modifier.fillMaxWidth().padding(top = 8.dp))
                 }
             }
-            HorizontalDivider(Modifier.padding(vertical = ItemSpacing))
-            LogSection(onMessage)
+            // El registro de uso solo sirve cuando algo falla: queda plegado.
+            var showLog by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.material3.TextButton(onClick = { showLog = !showLog }) {
+                Text(if (showLog) "Ocultar registro de uso" else "Avanzado: registro de uso")
+            }
+            if (showLog) LogSection(onMessage)
+            }
         }
         }
     }

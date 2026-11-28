@@ -452,6 +452,9 @@ object Changelog {
         "2.3.1" to listOf(
             "Perfil de Pepa con una frase más natural («La que va a su ritmo»).",
         ),
+        "2.3.2" to listOf(
+            "Ajustes más ordenado: cada grupo (Cuenta y pareja, Avisos, Películas, Servidor y enlaces, La app) se abre y se cierra, y cerrado muestra un resumen de lo configurado. La conexión al servidor y el registro de uso quedan plegados.",
+        ),
     )
 
     private const val PREFS = "peli_prefs"
