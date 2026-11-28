@@ -455,6 +455,9 @@ object Changelog {
         "2.3.2" to listOf(
             "Ajustes más ordenado: cada grupo (Cuenta y pareja, Avisos, Películas, Servidor y enlaces, La app) se abre y se cierra, y cerrado muestra un resumen de lo configurado. La conexión al servidor y el registro de uso quedan plegados.",
         ),
+        "2.3.3" to listOf(
+            "Ajustes: los resúmenes de cada grupo son más detallados (sesión y amigos, avisos activos, idiomas y fuentes, servidor y búsqueda) y ya no muestran el apodo.",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

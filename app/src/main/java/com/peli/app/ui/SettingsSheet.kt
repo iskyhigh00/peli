@@ -144,6 +144,11 @@ fun SettingsSheet(
             var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
             fun toggle(name: String) { open = if (open == name) null else name }
             val nick by vm.partnerName.nickname.collectAsState()
+            val welcomeText by vm.welcome.text.collectAsState()
+            val profile by vm.profile.collectAsState()
+            val friendList by vm.friends.collectAsState()
+            val discoverVideo by vm.detail.discoverVideo.collectAsState()
+            val linkTemplate by vm.links.template.collectAsState()
             val trailerLang by vm.detail.trailerLang.collectAsState()
             val serverUrl by vm.server.url.collectAsState()
             val serverKey by vm.server.key.collectAsState()
@@ -156,14 +161,40 @@ fun SettingsSheet(
                 while (true) { kotlinx.coroutines.delay(30_000); nowMs = System.currentTimeMillis() }
             }
             val languageName = com.peli.app.data.Lang.options.firstOrNull { it.first == language }?.second.orEmpty()
-            val serverSummary = when {
-                serverKey.isNotBlank() && serverIds.isNotEmpty() ->
-                    "${serverIds.size} películas" + if (lastSync > 0L) " · actualizado ${com.peli.app.data.Jellyfin.ago(nowMs, lastSync)}" else ""
-                serverKey.isBlank() && sharedIds.isNotEmpty() -> "Biblioteca de tu amigo: ${sharedIds.size} películas"
-                else -> "Sin configurar"
+            fun String.cap() = replaceFirstChar { it.uppercase() }
+            val friendsCount = friendList.count { it.accepted }
+            val accountSummary = listOfNotNull(
+                if (vm.googleAvailable) (if (profile != null) "sesión iniciada" else "sin sesión") else null,
+                when (friendsCount) { 0 -> "sin amigos conectados"; 1 -> "1 amigo conectado"; else -> "$friendsCount amigos conectados" },
+                if (welcomeText.isNotBlank()) "mensaje de bienvenida activo" else "sin mensaje de bienvenida",
+            ).joinToString(" · ").cap()
+            val alerts = listOf("estrenos" to remindersOn, "amigos" to recsOn, "Chuba y Pepa" to petsOn, "fin de semana" to weekendOn)
+            val alertsOn = alerts.filter { it.second }.map { it.first }
+            val alertsOff = alerts.filter { !it.second }.map { it.first }
+            val alertsSummary = when {
+                alertsOff.isEmpty() -> "Todos activos: ${alertsOn.joinToString(", ")}"
+                alertsOn.isEmpty() -> "Todos apagados"
+                else -> "Activos: ${alertsOn.joinToString(", ")} · apagados: ${alertsOff.joinToString(", ")}"
             }
-            val alertsOn = listOf(remindersOn, recsOn, petsOn, weekendOn).count { it }
-            SettingsSection("Cuenta y pareja", if (nick.isBlank()) "Sin apodo para tu pareja" else "Apodo: $nick", open == "cuenta") { toggle("cuenta") }
+            val moviesSummary = listOf(
+                "Títulos en $languageName",
+                "tráilers en ${trailerLang.label.lowercase()}",
+                if (sources.size == 1) "1 fuente de valoración" else "${sources.size} fuentes de valoración",
+                if (discoverVideo) "tráiler en Descubrir activado" else "tráiler en Descubrir apagado",
+            ).joinToString(" · ")
+            val linkHost = runCatching { android.net.Uri.parse(linkTemplate).host }.getOrNull()
+            val serverSummary = listOfNotNull(
+                when {
+                    serverKey.isNotBlank() && serverIds.isNotEmpty() ->
+                        "${serverIds.size} películas en tu servidor" + if (lastSync > 0L) " · actualizado ${com.peli.app.data.Jellyfin.ago(nowMs, lastSync)}" else ""
+                    serverKey.isNotBlank() -> "servidor aún sin películas leídas"
+                    sharedIds.isEmpty() -> "sin servidor configurado"
+                    else -> null
+                },
+                if (sharedIds.isNotEmpty()) "biblioteca de tu amigo: ${sharedIds.size} películas" else null,
+                linkHost?.let { "búsqueda en $it" },
+            ).joinToString(" · ").cap()
+            SettingsSection("Cuenta y pareja", accountSummary, open == "cuenta") { toggle("cuenta") }
             if (open == "cuenta") {
             if (vm.googleAvailable) {
                 val syncError by vm.syncError.collectAsState()
@@ -179,7 +210,6 @@ fun SettingsSheet(
                 singleLine = true,
             )
             Text("Mensaje de bienvenida", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-            val welcomeText by vm.welcome.text.collectAsState()
             androidx.compose.material3.OutlinedTextField(
                 value = welcomeText,
                 onValueChange = vm.welcome::setText,
@@ -189,7 +219,6 @@ fun SettingsSheet(
                 minLines = 2,
             )
             val activeFriendId by vm.activeFriend.collectAsState()
-            val friendList by vm.friends.collectAsState()
             val friendName = friendList.firstOrNull { it.friend_id == activeFriendId && it.accepted }?.username
             if (friendName != null) {
                 TonalButton("Enviar a @$friendName", { vm.welcome.save(welcomeText) }, Modifier.fillMaxWidth())
@@ -198,7 +227,7 @@ fun SettingsSheet(
                 TonalButton("Vista previa", { onDismiss(); vm.welcome.splashVisible.value = true }, Modifier.fillMaxWidth())
             }
             }
-            SettingsSection("Avisos", "$alertsOn de 4 activos", open == "avisos") { toggle("avisos") }
+            SettingsSection("Avisos", alertsSummary, open == "avisos") { toggle("avisos") }
             if (open == "avisos") {
             SettingRow(
                 title = "Avisos de estreno",
@@ -225,7 +254,7 @@ fun SettingsSheet(
                 onChange = onWeekend,
             )
             }
-            SettingsSection("Películas", "$languageName · tráilers: ${trailerLang.label.lowercase()}", open == "peliculas") { toggle("peliculas") }
+            SettingsSection("Películas", moviesSummary, open == "peliculas") { toggle("peliculas") }
             if (open == "peliculas") {
             Text("Idioma de títulos y sinopsis", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
             Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -258,7 +287,6 @@ fun SettingsSheet(
                     )
                 }
             }
-            val discoverVideo by vm.detail.discoverVideo.collectAsState()
             SettingRow(
                 title = "Tráiler en Descubrir",
                 checked = discoverVideo,
