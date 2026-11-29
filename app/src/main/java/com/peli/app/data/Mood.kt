@@ -1,5 +1,8 @@
 package com.peli.app.data
 
+/** Género «Documental» de TMDB: a veces viene junto a aventura o guerra, pero no es ficción de acción, terror, etc. */
+private const val DOCUMENTARY = 99
+
 /**
  * Mood para elegir qué ver: cada uno agrupa géneros de TMDB. «Encaja» si tiene al menos un género de [include]
  * y ninguno de [exclude]. Una película sin géneros conocidos solo aparece en [Cualquiera].
@@ -18,10 +21,6 @@ enum class Mood(val label: String, private val include: Set<Int>, private val ex
     fun accepts(genres: List<Int>): Boolean =
         if (this == Cualquiera) true else genres.any { it in include } && genres.none { it in exclude }
 
-    private companion object {
-        /** Género «Documental» de TMDB: a veces viene junto a aventura o guerra, pero no es ficción de acción, terror, etc. */
-        const val DOCUMENTARY = 99
-    }
 }
 
 /**
