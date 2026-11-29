@@ -6,7 +6,7 @@ data class Match(val entry: Entry, val iWant: Boolean, val partnerWants: Boolean
 }
 
 /** Ya la vi: «la vi», pero también «me gustó» o una nota (por si una marca antigua quedó sin «la vi»). */
-private val Entry.hasSeen get() = seen || liked || myRating > 0
+val Entry.hasSeen get() = seen || liked || myRating > 0
 
 /**
  * Candidatas para ver juntos: a al menos una le interesa ("quiero verla"), ninguna la

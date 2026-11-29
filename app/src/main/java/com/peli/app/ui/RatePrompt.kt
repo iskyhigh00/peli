@@ -78,7 +78,15 @@ fun RatePromptSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    androidx.compose.material3.Switch(checked = own, onCheckedChange = null)
+                    androidx.compose.material3.Switch(
+                        checked = own,
+                        onCheckedChange = null,
+                        colors = androidx.compose.material3.SwitchDefaults.colors(
+                            uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                            uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    )
                 }
             }
             listOf(1..5, 6..10).forEach { range ->

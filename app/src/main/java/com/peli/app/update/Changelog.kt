@@ -470,6 +470,10 @@ object Changelog {
         "2.3.6" to listOf(
             "Al poner la nota, la opción «Quiero tenerla para verla de nuevo» ahora está arriba de los números, bien visible y con interruptor (antes quedaba abajo y la hoja se cerraba al elegir la nota).",
         ),
+        "2.3.7" to listOf(
+            "«Ver una peli» ahora también ofrece las películas que ya tienes en tu servidor (o marcadas como disponibles) aunque nadie las haya marcado para ver. Quedan fuera las que ya viste, te gustaron, calificaste o descartaste, tú o tu pareja.",
+            "El interruptor apagado de «Quiero tenerla para verla de nuevo» ahora se distingue mejor.",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

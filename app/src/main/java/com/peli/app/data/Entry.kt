@@ -6,6 +6,9 @@ import androidx.room.Entity
 const val OWNER_ME = "ME"
 const val OWNER_PARTNER = "PARTNER"
 
+/** Datos guardados de las películas de mi biblioteca (servidor/disponibles), aparte de mis marcas y de las de mi pareja. */
+const val OWNER_LIBRARY = "LIBRARY"
+
 /**
  * Una película marcada por una persona (yo o mi pareja).
  *

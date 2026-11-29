@@ -1079,7 +1079,14 @@ fun TogetherTab(vm: MainViewModel, listState: LazyListState, onOpen: (Entry) -> 
         }
     }
 
-    if (showMood) MoodSheet(matches, availableIds, onOpen, onDismiss = { showMood = false })
+    if (showMood) {
+        val moodLibrary by vm.mood.library.collectAsState()
+        val moodLoading by vm.mood.loading.collectAsState()
+        androidx.compose.runtime.LaunchedEffect(Unit) { vm.mood.load() }
+        // Además de las candidatas de Juntos, las que ya tengo en el servidor aunque nadie las haya marcado.
+        val extras = remember(moodLibrary, mine, partner, matches) { com.peli.app.data.libraryExtras(moodLibrary, mine, partner, matches) }
+        MoodSheet(matches + extras, availableIds, onOpen, loading = moodLoading, onDismiss = { showMood = false })
+    }
     when (sheet) {
         TogetherSheet.Import -> CodeSheet(
             title = "Importar lista de ${PartnerName.tu}",

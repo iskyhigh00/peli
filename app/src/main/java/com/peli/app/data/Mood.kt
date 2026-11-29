@@ -31,3 +31,17 @@ fun moodPicks(matches: List<Match>, available: Set<Int>, mood: Mood, onlyAvailab
 /** Cuántas opciones hay para cada mood (para no ofrecer uno vacío sin avisar). */
 fun moodCounts(matches: List<Match>, available: Set<Int>, onlyAvailable: Boolean): Map<Mood, Int> =
     Mood.entries.associateWith { moodPicks(matches, available, it, onlyAvailable).size }
+
+/**
+ * Películas de mi biblioteca (servidor o marcadas como disponibles) que nadie marcó para ver: se ofrecen igual como
+ * opción. Se dejan fuera las que ya están entre las candidatas y las que yo o mi pareja ya vimos, nos gustaron,
+ * calificamos o descartamos. Las mejor puntuadas primero.
+ */
+fun libraryExtras(library: List<Entry>, mine: List<Entry>, partner: List<Entry>, candidates: List<Match>): List<Match> {
+    val skip = candidates.map { it.entry.movieId }.toSet() +
+        (mine + partner).filter { it.hasSeen || it.disliked }.map { it.movieId }
+    return library
+        .filter { it.movieId !in skip }
+        .sortedWith(compareByDescending<Entry> { it.rating ?: 0.0 }.thenBy { it.title })
+        .map { Match(it, iWant = false, partnerWants = false) }
+}

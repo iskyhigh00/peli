@@ -288,6 +288,7 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
         { friends.value.filter { it.accepted }.map { it.friend_id to it.username } },
     )
     val availability = com.peli.app.ui.features.AvailabilityFeature(env, server)
+    val mood = com.peli.app.ui.features.MoodFeature(env, repo, availability.all)
     val links = com.peli.app.ui.features.LinksFeature(env, repo, mine, matches, availability.all)
     val welcome = com.peli.app.ui.features.WelcomeFeature(
         env, repo, { account.activeFriend }, { account.session != null },

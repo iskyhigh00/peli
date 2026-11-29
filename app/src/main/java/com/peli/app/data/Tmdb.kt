@@ -59,8 +59,12 @@ data class TmdbVideo(
 
 data class TmdbVideosPage(val results: List<TmdbVideo>? = null)
 
+data class TmdbGenre(val id: Int, val name: String? = null)
+
 data class TmdbDetails(
     val id: Int,
+    val poster_path: String? = null,
+    val genres: List<TmdbGenre>? = null,
     val original_title: String? = null,
     val title: String? = null,
     val overview: String? = null,
@@ -155,6 +159,20 @@ interface TmdbApi {
         }
     }
 }
+
+/** Ficha de una película de mi biblioteca (para ofrecerla aunque nadie la haya marcado). */
+fun TmdbDetails.toLibraryEntry() = Entry(
+    movieId = id,
+    owner = OWNER_LIBRARY,
+    title = title.orEmpty(),
+    overview = overview.orEmpty(),
+    posterPath = poster_path,
+    year = release_date.orEmpty().take(4),
+    releaseDate = release_date?.takeIf { it.isNotBlank() },
+    genres = genres?.map { it.id }?.takeIf { it.isNotEmpty() }?.joinToString(","),
+    rating = vote_average,
+    originalTitle = original_title?.trim().orEmpty(),
+)
 
 fun TmdbMovie.toEntry(owner: String) = Entry(
     movieId = id,

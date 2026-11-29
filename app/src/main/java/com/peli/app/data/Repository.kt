@@ -48,6 +48,22 @@ class Repository(private val db: AppDb, private val api: TmdbApi) {
         }
     }
 
+    /**
+     * Fichas de las películas de mi biblioteca (las del servidor o marcadas como disponibles). Se guardan aparte
+     * (owner LIBRARY) y solo se piden a TMDB las que aún no se conocen.
+     */
+    suspend fun libraryEntries(ids: Set<Int>): List<Entry> {
+        if (ids.isEmpty()) return emptyList()
+        val known = dao.all(OWNER_LIBRARY).associateBy { it.movieId }
+        val fresh = coroutineScope {
+            ids.filter { it !in known }
+                .map { id -> async { gate.withPermit { attempt { api.details(id) }.getOrNull()?.toLibraryEntry() } } }
+                .awaitAll().filterNotNull()
+        }
+        if (fresh.isNotEmpty()) dao.upsertAll(fresh)
+        return (known.values + fresh).filter { it.movieId in ids }
+    }
+
     val mine = dao.observe(OWNER_ME)
     val partner = dao.observe(OWNER_PARTNER)
 

@@ -42,4 +42,30 @@ class MoodTest {
         assertEquals(3, counts[Mood.Cualquiera])
         assertEquals(0, counts[Mood.Romantica])
     }
+
+    private fun lib(id: Int, rating: Double? = null) = entry(id = id, owner = OWNER_LIBRARY, rating = rating, genres = "35")
+
+    @Test fun libraryExtrasOfferWhatIsOnTheServerEvenIfNobodyMarkedIt() {
+        val extras = libraryExtras(listOf(lib(1, 6.0), lib(2, 8.0)), mine = emptyList(), partner = emptyList(), candidates = emptyList())
+        assertEquals(listOf(2, 1), extras.map { it.entry.movieId })
+        assertTrue(extras.none { it.iWant || it.partnerWants })
+    }
+
+    @Test fun libraryExtrasSkipWhatWasSeenLikedRatedOrDiscarded() {
+        val mine = listOf(entry(1, seen = true), entry(2, liked = true), entry(3, myRating = 7), entry(4, disliked = true))
+        val partner = listOf(entry(5, owner = OWNER_PARTNER, seen = true))
+        val extras = libraryExtras((1..6).map { lib(it) }, mine, partner, emptyList())
+        assertEquals(listOf(6), extras.map { it.entry.movieId })
+    }
+
+    @Test fun libraryExtrasDoNotRepeatTheCandidates() {
+        val cand = listOf(Match(entry(1, watchlist = true), iWant = true, partnerWants = false))
+        assertEquals(listOf(2), libraryExtras(listOf(lib(1), lib(2)), emptyList(), emptyList(), cand).map { it.entry.movieId })
+    }
+
+    @Test fun libraryExtrasFitTheMoodFilterLikeAnyCandidate() {
+        val extras = libraryExtras(listOf(lib(1)), emptyList(), emptyList(), emptyList())
+        assertEquals(listOf(1), moodPicks(extras, setOf(1), Mood.Reir, onlyAvailable = true).map { it.entry.movieId })
+        assertTrue(moodPicks(extras, setOf(1), Mood.Terror, onlyAvailable = true).isEmpty())
+    }
 }
