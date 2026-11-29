@@ -218,8 +218,15 @@ fun DetailScreen(entry: Entry, mine: Entry?, vm: MainViewModel, onBack: () -> Un
                     val serverIds by vm.server.ids.collectAsState()
                     val sharedIds by vm.server.shared.collectAsState()
                     if (entry.movieId in availableAll) {
+                        // Dice de dónde viene lo de «disponible» y, si está en tu servidor, con qué nombre lo tiene Jellyfin.
+                        val serverNames by vm.server.names.collectAsState()
                         com.peli.app.ui.components.StatusChip(
-                            if (entry.movieId in serverIds || entry.movieId in sharedIds) "Disponible en el servidor" else "Disponible",
+                            when {
+                                entry.movieId in serverIds ->
+                                    serverNames[entry.movieId]?.takeIf { it.isNotBlank() }?.let { "En tu servidor como «$it»" } ?: "En tu servidor"
+                                entry.movieId in sharedIds -> "En la biblioteca compartida de tu amigo"
+                                else -> "Marcada como disponible"
+                            },
                             accent = scheme.secondary,
                         )
                     }

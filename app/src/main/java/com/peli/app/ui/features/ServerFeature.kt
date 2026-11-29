@@ -24,6 +24,7 @@ class ServerFeature(
     val url = MutableStateFlow(prefs.url)
     val key = MutableStateFlow(prefs.key)
     val ids = MutableStateFlow(prefs.ids)
+    val names = MutableStateFlow(prefs.names)
     val status = MutableStateFlow<String?>(null)
 
     /** Cuándo se actualizó con el servidor por última vez (milisegundos; 0 = nunca). */
@@ -164,9 +165,12 @@ class ServerFeature(
                 val r = attempt { JellyfinClient.tmdbIds(bases, apiKey) }
                 val ok = r.getOrNull()
                 if (ok != null) {
-                    val (base, found) = ok
+                    val (base, foundNames) = ok
+                    val found = foundNames.keys.toSet()
                     ids.value = found
                     prefs.ids = found
+                    names.value = foundNames
+                    prefs.names = foundNames
                     val now = System.currentTimeMillis()
                     prefs.syncedAt = now
                     lastSync.value = now

@@ -477,6 +477,9 @@ object Changelog {
         "2.3.8" to listOf(
             "«Ver una peli»: los documentales ya no aparecen en los moods de ficción (acción, terror, misterio, reírnos, romántica, animada). Siguen en «Para pensar», «Tranqui» y «Cualquiera».",
         ),
+        "2.3.9" to listOf(
+            "En el detalle de una película, el aviso de disponibilidad ahora dice de dónde viene: «En tu servidor como …» (con el nombre que tiene en Jellyfin), «En la biblioteca compartida de tu amigo» o «Marcada como disponible». El nombre aparece después de la próxima actualización del servidor.",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

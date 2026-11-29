@@ -38,6 +38,14 @@ class JellyfinPrefs(context: Context) {
         get() = prefs.getLong("shared_at", 0L)
         set(v) = prefs.edit().putLong("shared_at", v).apply()
 
+    /** Nombre con el que está cada película en tu servidor (id de TMDB → nombre); sirve para explicar por qué sale «Disponible». */
+    var names: Map<Int, String>
+        get() = prefs.getStringSet("names", emptySet()).orEmpty().mapNotNull { row ->
+            val i = row.indexOf('\t')
+            if (i <= 0) null else row.substring(0, i).toIntOrNull()?.let { it to row.substring(i + 1) }
+        }.toMap()
+        set(v) = prefs.edit().putStringSet("names", v.map { (id, name) -> "$id\t${name.replace('\t', ' ')}" }.toSet()).apply()
+
     var ids: Set<Int>
         get() = prefs.getStringSet("ids", emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
         set(v) = prefs.edit().putStringSet("ids", v.map { it.toString() }.toSet()).apply()

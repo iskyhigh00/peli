@@ -14,7 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-data class JfItem(val ProviderIds: Map<String, String>? = null)
+data class JfItem(val Name: String? = null, val ProviderIds: Map<String, String>? = null)
 data class JfPage(val Items: List<JfItem>? = null)
 
 interface JellyfinApi {
@@ -40,12 +40,12 @@ object JellyfinClient {
             .create(JellyfinApi::class.java)
     }
 
-    private suspend fun fetchIds(base: String, apiKey: String): Set<Int> {
-        val ids = HashSet<Int>()
+    private suspend fun fetchIds(base: String, apiKey: String): Map<Int, String> {
+        val ids = LinkedHashMap<Int, String>()
         var start = 0
         repeat(60) {
             val page = api.items(Jellyfin.pageUrl(base, start), apiKey, "MediaBrowser Token=\"$apiKey\"").Items.orEmpty()
-            ids += Jellyfin.tmdbIds(page.map { it.ProviderIds })
+            Jellyfin.tmdbNames(page.map { it.Name to it.ProviderIds }).forEach { (id, name) -> ids.putIfAbsent(id, name) }
             if (page.size < Jellyfin.PAGE) return ids
             start += Jellyfin.PAGE
         }
@@ -57,10 +57,10 @@ object JellyfinClient {
      * o la del hotspot según la red en la que estés. Devuelve la dirección que funcionó y los ids de TMDB de sus
      * películas. Lanza si ninguna responde.
      */
-    suspend fun tmdbIds(bases: List<String>, apiKey: String): Pair<String, Set<Int>> {
+    suspend fun tmdbIds(bases: List<String>, apiKey: String): Pair<String, Map<Int, String>> {
         require(bases.isNotEmpty()) { "sin direcciones" }
         return coroutineScope {
-            val result = CompletableDeferred<Pair<String, Set<Int>>>()
+            val result = CompletableDeferred<Pair<String, Map<Int, String>>>()
             val failures = AtomicInteger(0)
             val reasons = java.util.concurrent.ConcurrentHashMap<String, String>()
             val jobs = bases.map { base ->

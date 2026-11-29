@@ -127,7 +127,7 @@ fun MoodSheet(
                                 val meta = listOfNotNull(
                                     m.entry.year.ifBlank { null },
                                     m.entry.rating?.takeIf { it > 0 }?.let { "★ %.1f".format(it) },
-                                    if (m.both) "Les interesa a los dos" else if (m.iWant) "La quieres tú" else if (m.partnerWants) "La quiere ${PartnerName.cap}" else "Está en tu servidor",
+                                    if (m.both) "Les interesa a los dos" else if (m.iWant) "La quieres tú" else if (m.partnerWants) "La quiere ${PartnerName.cap}" else null,
                                     if (m.entry.movieId in available) "Disponible" else null,
                                 )
                                 Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

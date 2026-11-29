@@ -168,6 +168,19 @@ class JellyfinTest {
         val ids = Jellyfin.tmdbIds(listOf(mapOf("Tmdb" to "550"), mapOf("tmdb" to " 13 "), mapOf("Imdb" to "tt1"), null, mapOf("Tmdb" to "x")))
         assertEquals(setOf(550, 13), ids)
     }
+
+    @Test fun jellyfinNamesMapTmdbIdsToTheNameOnTheServer() {
+        val m = Jellyfin.tmdbNames(
+            listOf(
+                "The Rage" to mapOf("Tmdb" to "123", "Imdb" to "tt1"),
+                "Sin id" to mapOf("Imdb" to "tt2"),
+                " Otra " to mapOf("tmdb" to "456"),
+                "Repetida" to mapOf("Tmdb" to "123"),
+                null to null,
+            ),
+        )
+        assertEquals(mapOf(123 to "The Rage", 456 to "Otra"), m)
+    }
 }
 
 class PartnerTextTest {

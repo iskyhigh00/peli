@@ -70,6 +70,16 @@ object Jellyfin {
     fun pageUrl(base: String, start: Int): String =
         "$base/Items?Recursive=true&IncludeItemTypes=Movie&Fields=ProviderIds&EnableTotalRecordCount=false&StartIndex=$start&Limit=$PAGE"
 
+    /** Id de TMDB → nombre con el que está en tu servidor (para mostrar «en tu servidor como …»). */
+    fun tmdbNames(items: List<Pair<String?, Map<String, String>?>>): Map<Int, String> {
+        val out = LinkedHashMap<Int, String>()
+        for ((name, ids) in items) {
+            val id = tmdbIds(listOf(ids)).firstOrNull() ?: continue
+            out.putIfAbsent(id, name?.trim().orEmpty())
+        }
+        return out
+    }
+
     /** Los ids de TMDB que traen las películas del servidor (la clave puede venir como Tmdb, tmdb…). */
     fun tmdbIds(providerIds: List<Map<String, String>?>): Set<Int> =
         providerIds.mapNotNull { m -> m?.entries?.firstOrNull { it.key.equals("tmdb", ignoreCase = true) }?.value?.trim()?.toIntOrNull() }.toSet()
