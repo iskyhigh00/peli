@@ -474,6 +474,9 @@ object Changelog {
             "«Ver una peli» ahora también ofrece las películas que ya tienes en tu servidor (o marcadas como disponibles) aunque nadie las haya marcado para ver. Quedan fuera las que ya viste, te gustaron, calificaste o descartaste, tú o tu pareja.",
             "El interruptor apagado de «Quiero tenerla para verla de nuevo» ahora se distingue mejor.",
         ),
+        "2.3.8" to listOf(
+            "«Ver una peli»: los documentales ya no aparecen en los moods de ficción (acción, terror, misterio, reírnos, romántica, animada). Siguen en «Para pensar», «Tranqui» y «Cualquiera».",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

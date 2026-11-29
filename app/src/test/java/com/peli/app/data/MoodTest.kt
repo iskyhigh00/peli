@@ -68,4 +68,14 @@ class MoodTest {
         assertEquals(listOf(1), moodPicks(extras, setOf(1), Mood.Reir, onlyAvailable = true).map { it.entry.movieId })
         assertTrue(moodPicks(extras, setOf(1), Mood.Terror, onlyAvailable = true).isEmpty())
     }
+
+    @Test fun aDocumentaryNeverCountsAsActionHorrorOrOtherFictionMoods() {
+        val virungaLike = listOf(99, 12, 10752)   // documental etiquetado también como aventura y guerra
+        assertFalse(Mood.Accion.accepts(virungaLike))
+        assertFalse(Mood.Terror.accepts(listOf(99, 27)))
+        assertFalse(Mood.Misterio.accepts(listOf(99, 80)))
+        assertFalse(Mood.Reir.accepts(listOf(99, 35)))
+        assertTrue(Mood.Pensar.accepts(virungaLike))      // sí cuenta para «Para pensar»
+        assertTrue(Mood.Cualquiera.accepts(virungaLike))
+    }
 }

@@ -6,17 +6,22 @@ package com.peli.app.data
  */
 enum class Mood(val label: String, private val include: Set<Int>, private val exclude: Set<Int> = emptySet()) {
     Tranqui("Tranqui", setOf(35, 10749, 16, 10751, 10402, 99), setOf(27, 53, 28, 80, 10752, 9648)),
-    Reir("Reírnos", setOf(35), setOf(27)),
-    Accion("Acción", setOf(28, 12, 10752)),
-    Terror("Terror", setOf(27)),
-    Misterio("Misterio", setOf(9648, 53, 80)),
-    Romantica("Romántica", setOf(10749)),
-    Familiar("Animada / familiar", setOf(16, 10751)),
+    Reir("Reírnos", setOf(35), setOf(27, DOCUMENTARY)),
+    Accion("Acción", setOf(28, 12, 10752), setOf(DOCUMENTARY)),
+    Terror("Terror", setOf(27), setOf(DOCUMENTARY)),
+    Misterio("Misterio", setOf(9648, 53, 80), setOf(DOCUMENTARY)),
+    Romantica("Romántica", setOf(10749), setOf(DOCUMENTARY)),
+    Familiar("Animada / familiar", setOf(16, 10751), setOf(DOCUMENTARY)),
     Pensar("Para pensar", setOf(878, 18, 36, 99)),
     Cualquiera("Cualquiera", emptySet());
 
     fun accepts(genres: List<Int>): Boolean =
         if (this == Cualquiera) true else genres.any { it in include } && genres.none { it in exclude }
+
+    private companion object {
+        /** Género «Documental» de TMDB: a veces viene junto a aventura o guerra, pero no es ficción de acción, terror, etc. */
+        const val DOCUMENTARY = 99
+    }
 }
 
 /**
