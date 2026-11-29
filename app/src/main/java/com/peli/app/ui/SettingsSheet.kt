@@ -368,6 +368,7 @@ fun SettingsSheet(
                         com.peli.app.data.ExportList.Both -> "Matches"
                         com.peli.app.data.ExportList.Mine -> "Las que quiero ver yo"
                         com.peli.app.data.ExportList.Partner -> "Las que quiere ver ${PartnerName.tu}"
+                        com.peli.app.data.ExportList.Own -> "Las que quiero tener"
                     },
                     {
                         onMessage("Preparando los enlaces…")
@@ -386,6 +387,7 @@ fun SettingsSheet(
                             com.peli.app.data.ExportList.Both -> "Matches"
                             com.peli.app.data.ExportList.Mine -> "Las que quiero ver yo"
                             com.peli.app.data.ExportList.Partner -> "Las que quiere ver ${PartnerName.tu}"
+                            com.peli.app.data.ExportList.Own -> "Las que quiero tener"
                         }
                         Text("$name (${text.lines().size})")
                     },

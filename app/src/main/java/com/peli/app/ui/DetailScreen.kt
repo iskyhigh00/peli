@@ -58,6 +58,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -98,6 +99,7 @@ fun DetailScreen(entry: Entry, mine: Entry?, vm: MainViewModel, onBack: () -> Un
     val want = mine?.watchlist == true
     val liked = mine?.liked == true
     val seen = mine?.seen == true
+    val wantOwn = mine?.wantOwn == true
     val disliked = mine?.disliked == true
     var zoomed by remember { mutableStateOf(false) }
     val sources by vm.detail.sources.collectAsState()
@@ -227,6 +229,15 @@ fun DetailScreen(entry: Entry, mine: Entry?, vm: MainViewModel, onBack: () -> Un
                         Modifier.fillMaxWidth(),
                         icon = if (want) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
                     )
+                    // Para conseguirla y guardarla en el servidor: no depende de si ya la vi. Si ya está disponible no hace falta.
+                    if (wantOwn || entry.movieId !in availableAll) {
+                        TonalButton(
+                            if (wantOwn) "En mi lista para tener" else "Quiero tenerla",
+                            { vm.toggleOwn(mine ?: entry) },
+                            Modifier.fillMaxWidth(),
+                            icon = Icons.Default.Download,
+                        )
+                    }
                     TonalButton(
                         if (liked) "La vi y me gustó" else "Ya la vi y me gustó",
                         { vm.toggleLiked(mine ?: entry) },

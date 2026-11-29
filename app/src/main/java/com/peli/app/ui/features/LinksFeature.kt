@@ -6,6 +6,7 @@ import com.peli.app.data.Match
 import com.peli.app.data.Repository
 import com.peli.app.data.SearchLink
 import com.peli.app.data.exportMatches
+import com.peli.app.data.exportOwn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -53,7 +54,8 @@ class LinksFeature(
      */
     fun export(kind: ExportList, onResult: (String?) -> Unit) {
         val own = mine.value.associateBy { it.movieId }
-        val rows = exportMatches(kind, matches.value, available.value).map { it.entry }
+        val rows = if (kind == ExportList.Own) exportOwn(mine.value, available.value)
+        else exportMatches(kind, matches.value, available.value).map { it.entry }
         env.launch(Dispatchers.IO) {
             val items = coroutineScope {
                 rows.map { e ->

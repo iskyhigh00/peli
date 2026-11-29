@@ -609,6 +609,7 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
         }
     }
     fun toggleSeen(e: Entry) = update(e) { it.toggleSeen() }
+    fun toggleOwn(e: Entry) = update(e) { it.toggleOwn() }
     fun toggleDislike(e: Entry) = update(e) { it.toggleDisliked() }
 
     private fun update(e: Entry, change: (Entry) -> Entry) {

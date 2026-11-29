@@ -30,6 +30,9 @@ fun computeMatches(mine: List<Entry>, partner: List<Entry>): List<Match> {
 /** Las tres listas que se pueden exportar desde Ajustes. Son excluyentes: ninguna película sale en dos. */
 enum class ExportList(val label: String) {
     Mine("Solo mías"), Partner("Solo de mi pareja"), Both("Matches"),
+
+    /** Las que quiero tener en mi servidor (la haya visto o no): no salen de Juntos, sino de mi marca «Quiero tenerla». */
+    Own("Quiero tenerlas"),
 }
 
 /** Los matches que entran en cada lista, sin las que ya se marcaron como disponibles. */
@@ -38,8 +41,13 @@ fun exportMatches(kind: ExportList, matches: List<Match>, hidden: Set<Int>): Lis
         ExportList.Mine -> m.iWant && !m.partnerWants
         ExportList.Partner -> !m.iWant && m.partnerWants
         ExportList.Both -> m.both
+        ExportList.Own -> false   // esta lista no sale de los matches: ver exportOwn
     }
 }
+
+/** Las marcadas «Quiero tenerla», sin las que ya están disponibles (ya las tengo), por título. */
+fun exportOwn(mine: List<Entry>, hidden: Set<Int>): List<Entry> =
+    mine.filter { it.wantOwn && it.movieId !in hidden }.sortedBy { it.title }
 
 /** Qué matches avisar (la animación de «¡Match!») y cuáles dar por vistos al conectar con alguien. */
 object MatchAnnouncer {

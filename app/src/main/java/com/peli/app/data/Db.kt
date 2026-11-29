@@ -231,7 +231,14 @@ private val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
-@Database(entities = [Entry::class, OutboxRow::class, FactsRow::class], version = 8, exportSchema = false)
+private val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        AppLog.i("DB", "migración 8→9 (quiero tenerla)")
+        db.execSQL("ALTER TABLE entries ADD COLUMN wantOwn INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+@Database(entities = [Entry::class, OutboxRow::class, FactsRow::class], version = 9, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun entries(): EntryDao
     abstract fun outbox(): OutboxDao
@@ -240,7 +247,7 @@ abstract class AppDb : RoomDatabase() {
     companion object {
         fun create(context: Context) =
             Room.databaseBuilder(context, AppDb::class.java, "peli.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) {
                         AppLog.i("DB", "base de datos abierta (versión ${db.version})")

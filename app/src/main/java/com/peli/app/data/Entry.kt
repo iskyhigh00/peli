@@ -40,8 +40,13 @@ data class Entry(
     val myRating: Int = 0,
     /** Título en el idioma original (de TMDB). null = aún no se sabe; "" = ya consultado y no hay otro. Solo local. */
     val originalTitle: String? = null,
+    /**
+     * «Quiero tenerla»: la quiero conseguir para guardarla en mi servidor, la haya visto o no. Es independiente de
+     * «quiero verla» y solo local (no se comparte con nadie).
+     */
+    val wantOwn: Boolean = false,
 ) {
-    val isEmpty get() = !liked && !seen && !disliked && !watchlist
+    val isEmpty get() = !liked && !seen && !disliked && !watchlist && !wantOwn
 
     /** Aún no se estrena (fecha futura; sin fecha, año posterior al actual). */
     val isUpcoming get() = ReleaseInfo.isUpcoming(releaseDate, year)
@@ -68,6 +73,7 @@ fun Entry.asUnmarked(owner: String) = copy(
     disliked = false,
     myRating = 0,
     updatedAt = 0,
+    wantOwn = false,
 )
 
 /**
@@ -92,6 +98,9 @@ fun Entry.toggleWatch() = when {
     seen -> this
     else -> copy(watchlist = true, disliked = false)
 }
+
+/** «Quiero tenerla» se enciende y apaga sola: no depende de si la vi ni cambia ninguna otra marca. */
+fun Entry.toggleOwn() = copy(wantOwn = !wantOwn)
 
 fun Entry.toggleLiked() =
     if (liked) copy(liked = false) else copy(liked = true, seen = true, disliked = false, watchlist = false)
