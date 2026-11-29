@@ -467,6 +467,9 @@ object Changelog {
             "En Ajustes > Mi servidor y enlaces hay un cuarto listado, «Las que quiero tener», con los enlaces de búsqueda numerados. Las que ya están en tu servidor salen solas de la lista.",
             "Al ponerle nota a una película que te gustó, aparece la opción «Quiero tenerla para verla de nuevo».",
         ),
+        "2.3.6" to listOf(
+            "Al poner la nota, la opción «Quiero tenerla para verla de nuevo» ahora está arriba de los números, bien visible y con interruptor (antes quedaba abajo y la hoja se cerraba al elegir la nota).",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

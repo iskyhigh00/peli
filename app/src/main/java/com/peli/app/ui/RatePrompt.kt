@@ -59,17 +59,32 @@ fun RatePromptSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (onOwn != null) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = if (own) 0.28f else 0.14f))
+                        .clickable(role = Role.Switch) { own = !own; onOwn() }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Quiero tenerla para verla de nuevo", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "La agrego a «Las que quiero tener». Márcalo antes de poner la nota.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    androidx.compose.material3.Switch(checked = own, onCheckedChange = null)
+                }
+            }
             listOf(1..5, 6..10).forEach { range ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     range.forEach { n -> ScoreButton(n, { onRate(n) }, Modifier.weight(1f)) }
                 }
-            }
-            if (onOwn != null) {
-                androidx.compose.material3.FilterChip(
-                    selected = own,
-                    onClick = { own = !own; onOwn() },
-                    label = { Text("Quiero tenerla para verla de nuevo") },
-                )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("1 = floja · 10 = obra maestra", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
