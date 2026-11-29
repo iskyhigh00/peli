@@ -458,6 +458,10 @@ object Changelog {
         "2.3.3" to listOf(
             "Ajustes: los resúmenes de cada grupo son más detallados (sesión y amigos, avisos activos, idiomas y fuentes, servidor y búsqueda) y ya no muestran el apodo.",
         ),
+        "2.3.4" to listOf(
+            "Las películas que ya viste, con «me gustó» o con nota, ya no pueden aparecer como pendientes en Juntos ni en las listas de enlaces, aunque quedara una marca antigua de «quiero verla».",
+            "Ajustes: el «hace 6 h» del resumen del servidor ya no se corta entre dos líneas.",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

@@ -186,7 +186,7 @@ fun SettingsSheet(
             val serverSummary = listOfNotNull(
                 when {
                     serverKey.isNotBlank() && serverIds.isNotEmpty() ->
-                        "${serverIds.size} películas en tu servidor" + if (lastSync > 0L) " · actualizado ${com.peli.app.data.Jellyfin.ago(nowMs, lastSync)}" else ""
+                        "${serverIds.size} películas en tu servidor" + if (lastSync > 0L) " · actualizado ${com.peli.app.data.Jellyfin.ago(nowMs, lastSync).replace(' ', '\u00A0')}" else ""
                     serverKey.isNotBlank() -> "servidor aún sin películas leídas"
                     sharedIds.isEmpty() -> "sin servidor configurado"
                     else -> null
