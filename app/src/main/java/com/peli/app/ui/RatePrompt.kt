@@ -21,6 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -32,7 +34,14 @@ import com.peli.app.ui.theme.SheetShape
 /** Al marcar «La vi y me gustó»: pide una nota de 1 a 10 (un toque la guarda). Se puede omitir. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RatePromptSheet(entry: Entry, onRate: (Int) -> Unit, onSkip: () -> Unit) {
+fun RatePromptSheet(
+    entry: Entry,
+    onRate: (Int) -> Unit,
+    onSkip: () -> Unit,
+    /** Si no es null, se ofrece «Quiero tenerla» para verla de nuevo (se omite si ya está disponible). */
+    onOwn: (() -> Unit)? = null,
+) {
+    var own by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(entry.wantOwn) }
     ModalBottomSheet(
         onDismissRequest = onSkip,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -54,6 +63,13 @@ fun RatePromptSheet(entry: Entry, onRate: (Int) -> Unit, onSkip: () -> Unit) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     range.forEach { n -> ScoreButton(n, { onRate(n) }, Modifier.weight(1f)) }
                 }
+            }
+            if (onOwn != null) {
+                androidx.compose.material3.FilterChip(
+                    selected = own,
+                    onClick = { own = !own; onOwn() },
+                    label = { Text("Quiero tenerla para verla de nuevo") },
+                )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("1 = floja · 10 = obra maestra", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

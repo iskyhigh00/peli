@@ -42,6 +42,7 @@ import com.peli.app.data.MatchAnnouncer
 import com.peli.app.data.computeMatches
 import com.peli.app.data.toggleDisliked
 import com.peli.app.data.toggleLiked
+import com.peli.app.data.toggleOwn
 import com.peli.app.data.toggleSeen
 import com.peli.app.data.toggleWatch
 import com.peli.app.data.stateLabel

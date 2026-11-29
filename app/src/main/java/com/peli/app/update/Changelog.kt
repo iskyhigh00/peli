@@ -465,6 +465,7 @@ object Changelog {
         "2.3.5" to listOf(
             "Nueva marca «Quiero tenerla» en el detalle de cada película: sirve para lo que quieres conseguir y guardar en tu servidor, la hayas visto o no. Es independiente de «Quiero verla» y solo queda en tu teléfono.",
             "En Ajustes > Mi servidor y enlaces hay un cuarto listado, «Las que quiero tener», con los enlaces de búsqueda numerados. Las que ya están en tu servidor salen solas de la lista.",
+            "Al ponerle nota a una película que te gustó, aparece la opción «Quiero tenerla para verla de nuevo».",
         ),
     )
 

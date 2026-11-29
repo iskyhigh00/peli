@@ -205,7 +205,12 @@ fun PeliScreen(vm: MainViewModel = viewModel()) {
 
             // La nota se pide aquí (no en Home) para que salga también con el detalle abierto.
             val ratePrompt by vm.ratePrompt.collectAsState()
-            ratePrompt?.let { RatePromptSheet(it, onRate = vm::rateFromPrompt, onSkip = vm::dismissRatePrompt) }
+            ratePrompt?.let { rp ->
+                RatePromptSheet(
+                    rp, onRate = vm::rateFromPrompt, onSkip = vm::dismissRatePrompt,
+                    onOwn = if (rp.movieId in vm.availability.all.value) null else ({ vm.toggleOwn(rp) }),
+                )
+            }
 
             // Elegir a qué amigo se recomienda (solo cuando hay más de uno).
             val target by vm.recommendTarget.collectAsState()
