@@ -70,6 +70,42 @@ object Jellyfin {
     fun pageUrl(base: String, start: Int): String =
         "$base/Items?Recursive=true&IncludeItemTypes=Movie&Fields=ProviderIds&EnableTotalRecordCount=false&StartIndex=$start&Limit=$PAGE"
 
+    /** Película del servidor sin número de TMDB: se busca por título y año. */
+    data class Unmatched(val name: String, val year: Int?)
+
+    private val trailingYear = Regex("""\s*\((\d{4})\)\s*$""")
+
+    /** Las películas del servidor que no traen número de TMDB (nombre limpio y año; un «(2026)» al final del nombre cuenta como año). */
+    fun unmatched(items: List<Triple<String?, Int?, Map<String, String>?>>): List<Unmatched> =
+        items.mapNotNull { (rawName, year, ids) ->
+            if (tmdbIds(listOf(ids)).isNotEmpty()) return@mapNotNull null
+            val raw = rawName?.trim().orEmpty()
+            if (raw.isEmpty()) return@mapNotNull null
+            val m = trailingYear.find(raw)
+            val name = (if (m != null) raw.removeRange(m.range) else raw).trim()
+            if (name.isEmpty()) return@mapNotNull null
+            Unmatched(name, year ?: m?.groupValues?.get(1)?.toIntOrNull())
+        }.distinct()
+
+    fun titleKey(u: Unmatched) = "${u.name}|${u.year ?: 0}"
+
+    private fun norm(s: String?): String =
+        java.text.Normalizer.normalize(s.orEmpty(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "").lowercase().filter { it.isLetterOrDigit() }
+
+    /**
+     * Cuál de los resultados de TMDB es esa película: la que se llama igual (título o título original) con un año
+     * a ±1; si ninguna, el primer resultado solo si su año coincide exactamente (TMDB también busca por títulos alternativos).
+     */
+    fun pickByTitle(u: Unmatched, results: List<TmdbMovie>): Int? {
+        val want = norm(u.name)
+        fun year(r: TmdbMovie) = r.release_date.orEmpty().take(4).toIntOrNull()
+        val near = results.filter { r -> val y = year(r); u.year == null || y == null || kotlin.math.abs(y - u.year) <= 1 }
+        near.firstOrNull { norm(it.title) == want || norm(it.original_title) == want }?.let { return it.id }
+        val first = results.firstOrNull() ?: return null
+        return if (u.year != null && year(first) == u.year) first.id else null
+    }
+
     /** Id de TMDB → nombre con el que está en tu servidor (para mostrar «en tu servidor como …»). */
     fun tmdbNames(items: List<Pair<String?, Map<String, String>?>>): Map<Int, String> {
         val out = LinkedHashMap<Int, String>()

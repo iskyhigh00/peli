@@ -46,6 +46,14 @@ class JellyfinPrefs(context: Context) {
         }.toMap()
         set(v) = prefs.edit().putStringSet("names", v.map { (id, name) -> "$id\t${name.replace('\t', ' ')}" }.toSet()).apply()
 
+    /** Películas del servidor sin número de TMDB que ya se buscaron por título y año («nombre|año» → id de TMDB; 0 = no se encontró). */
+    var titleMap: Map<String, Int>
+        get() = prefs.getStringSet("title_map", emptySet()).orEmpty().mapNotNull { row ->
+            val i = row.lastIndexOf('\t')
+            if (i <= 0) null else row.substring(i + 1).toIntOrNull()?.let { row.substring(0, i) to it }
+        }.toMap()
+        set(v) = prefs.edit().putStringSet("title_map", v.map { (k, id) -> "${k.replace('\t', ' ')}\t$id" }.toSet()).apply()
+
     var ids: Set<Int>
         get() = prefs.getStringSet("ids", emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
         set(v) = prefs.edit().putStringSet("ids", v.map { it.toString() }.toSet()).apply()

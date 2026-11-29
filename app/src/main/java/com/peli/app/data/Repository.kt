@@ -64,6 +64,21 @@ class Repository(private val db: AppDb, private val api: TmdbApi) {
         return (known.values + fresh).filter { it.movieId in ids }
     }
 
+    /**
+     * Reconoce por título y año las películas del servidor que no traen número de TMDB. Devuelve «nombre|año» → id
+     * (0 = no se encontró). Si falla la red para una, no se devuelve (se reintenta en la próxima actualización).
+     */
+    suspend fun resolveByTitle(items: List<Jellyfin.Unmatched>): Map<String, Int> = coroutineScope {
+        items.map { u ->
+            async {
+                gate.withPermit {
+                    attempt { api.searchYear(u.name, u.year).results }.getOrNull()
+                        ?.let { Jellyfin.titleKey(u) to (Jellyfin.pickByTitle(u, it) ?: 0) }
+                }
+            }
+        }.awaitAll().filterNotNull().toMap()
+    }
+
     val mine = dao.observe(OWNER_ME)
     val partner = dao.observe(OWNER_PARTNER)
 

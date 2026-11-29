@@ -91,6 +91,10 @@ interface TmdbApi {
     @GET("movie/popular")
     suspend fun popular(@Query("page") page: Int = 1): TmdbPage
 
+    /** Búsqueda por título con el año de estreno (para reconocer las películas del servidor que no traen número de TMDB). */
+    @GET("search/movie")
+    suspend fun searchYear(@Query("query") query: String, @Query("year") year: Int? = null): TmdbPage
+
     @GET("search/movie")
     suspend fun search(@Query("query") query: String, @Query("page") page: Int = 1): TmdbPage
 

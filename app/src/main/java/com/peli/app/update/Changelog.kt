@@ -480,6 +480,9 @@ object Changelog {
         "2.3.9" to listOf(
             "En el detalle de una película, el aviso de disponibilidad ahora dice de dónde viene: «En tu servidor como …» (con el nombre que tiene en Jellyfin), «En la biblioteca compartida de tu amigo» o «Marcada como disponible». El nombre aparece después de la próxima actualización del servidor.",
         ),
+        "2.4.0" to listOf(
+            "Servidor: las películas de Jellyfin que no traen número de TMDB ahora se reconocen por título y año (se busca una sola vez y queda guardado). Antes solo contaban las que traían el número, así que muchas de tu servidor salían como no disponibles. Al actualizar el servidor se muestra cuántas se reconocieron por título.",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

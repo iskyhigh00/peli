@@ -162,10 +162,22 @@ class ServerFeature(
                 }
                 // 2) Se consultan todas las direcciones a la vez y se usa la que responda.
                 status.value = "Conectando…"
-                val r = attempt { JellyfinClient.tmdbIds(bases, apiKey) }
+                val r = attempt { JellyfinClient.items(bases, apiKey) }
                 val ok = r.getOrNull()
                 if (ok != null) {
-                    val (base, foundNames) = ok
+                    val (base, items) = ok
+                    val byId = Jellyfin.tmdbNames(items.map { it.Name to it.ProviderIds })
+                    // Las que no traen número de TMDB se buscan por título y año (una sola vez; queda guardado).
+                    val pending = Jellyfin.unmatched(items.map { Triple(it.Name, it.ProductionYear, it.ProviderIds) })
+                    val cache = prefs.titleMap.toMutableMap()
+                    val toAsk = pending.filter { Jellyfin.titleKey(it) !in cache }
+                    if (toAsk.isNotEmpty()) {
+                        status.value = "Reconociendo ${toAsk.size} películas por título…"
+                        cache.putAll(repo.resolveByTitle(toAsk))
+                        prefs.titleMap = cache
+                    }
+                    val foundNames = LinkedHashMap<Int, String>(byId)
+                    for (u in pending) cache[Jellyfin.titleKey(u)]?.takeIf { it > 0 }?.let { foundNames.putIfAbsent(it, u.name) }
                     val found = foundNames.keys.toSet()
                     ids.value = found
                     prefs.ids = found
@@ -175,7 +187,9 @@ class ServerFeature(
                     prefs.syncedAt = now
                     lastSync.value = now
                     val via = if (base == prefs.found && seen != null) " (detectado en la red)" else ""
-                    status.value = "Conectado por ${base.substringAfter("://")}$via: ${found.size} películas con ID de TMDB."
+                    val byTitle = found.size - byId.size
+                    status.value = "Conectado por ${base.substringAfter("://")}$via: ${found.size} películas" +
+                        if (byTitle > 0) " (${byId.size} con ID de TMDB y $byTitle reconocidas por título)." else " con ID de TMDB."
                     if (manual) env.message.value = "Servidor conectado: ${found.size} películas."
                     pushShared(found)
                     pullShared(quietIfEmpty = true)

@@ -181,6 +181,39 @@ class JellyfinTest {
         )
         assertEquals(mapOf(123 to "The Rage", 456 to "Otra"), m)
     }
+
+    private fun tm(id: Int, title: String, original: String? = null, date: String) =
+        TmdbMovie(id = id, title = title, original_title = original, overview = null, poster_path = null, release_date = date)
+
+    @Test fun jellyfinOnlyAsksForTheMoviesWithoutATmdbId() {
+        val u = Jellyfin.unmatched(
+            listOf(
+                Triple("Con id", 2020, mapOf("Tmdb" to "5")),
+                Triple("The Rage", 2026, mapOf("Imdb" to "tt9")),
+                Triple("Hocus Pocus 2 (2022)", null, null),
+                Triple("The Rage", 2026, null),
+                Triple("  ", 2020, null),
+                Triple(null, 2020, null),
+            ),
+        )
+        assertEquals(listOf(Jellyfin.Unmatched("The Rage", 2026), Jellyfin.Unmatched("Hocus Pocus 2", 2022)), u)
+        assertEquals("The Rage|2026", Jellyfin.titleKey(u[0]))
+    }
+
+    @Test fun jellyfinPicksTheResultWithTheSameTitleAndNearYear() {
+        val rs = listOf(tm(1, "The Rage", date = "1990-01-01"), tm(2, "The Rage", date = "2026-03-01"), tm(3, "Otra", date = "2026-01-01"))
+        assertEquals(2, Jellyfin.pickByTitle(Jellyfin.Unmatched("The Rage", 2026), rs))
+        assertEquals(2, Jellyfin.pickByTitle(Jellyfin.Unmatched("the  rage!", 2025), rs))   // sin signos y año a ±1
+    }
+
+    @Test fun jellyfinAcceptsTheFirstResultOnlyIfTheYearMatchesExactly() {
+        // TMDB también busca por títulos alternativos: «The Rage» puede devolver la película con otro título.
+        val rs = listOf(tm(7, "The Uprising", date = "2026-06-13"), tm(8, "Rage", date = "2010-01-01"))
+        assertEquals(7, Jellyfin.pickByTitle(Jellyfin.Unmatched("The Rage", 2026), rs))
+        assertNull(Jellyfin.pickByTitle(Jellyfin.Unmatched("The Rage", 2020), rs))
+        assertNull(Jellyfin.pickByTitle(Jellyfin.Unmatched("The Rage", null), rs))
+        assertNull(Jellyfin.pickByTitle(Jellyfin.Unmatched("The Rage", 2026), emptyList()))
+    }
 }
 
 class PartnerTextTest {
