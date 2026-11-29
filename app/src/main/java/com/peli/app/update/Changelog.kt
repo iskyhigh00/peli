@@ -483,6 +483,9 @@ object Changelog {
         "2.4.0" to listOf(
             "Servidor: las películas de Jellyfin que no traen número de TMDB ahora se reconocen por título y año (se busca una sola vez y queda guardado). Antes solo contaban las que traían el número, así que muchas de tu servidor salían como no disponibles. Al actualizar el servidor se muestra cuántas se reconocieron por título.",
         ),
+        "2.4.1" to listOf(
+            "Arreglo: si al abrir la app llegaba un match, tapaba el mensaje de bienvenida antes de poder leerlo. Ahora el match espera a que termine el mensaje.",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

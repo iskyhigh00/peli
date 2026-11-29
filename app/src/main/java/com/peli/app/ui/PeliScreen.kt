@@ -268,12 +268,14 @@ fun PeliScreen(vm: MainViewModel = viewModel()) {
             // Mensaje de bienvenida: unos segundos al abrir la app, mientras carga lo demás.
             val welcome by vm.welcome.text.collectAsState()
             val splashVisible by vm.welcome.splashVisible.collectAsState()
-            if (splashVisible && welcome.isNotBlank()) {
+            val splashShowing = splashVisible && welcome.isNotBlank()
+            if (splashShowing) {
                 WelcomeSplash(welcome) { vm.welcome.splashVisible.value = false }
             }
 
-            // Por encima de todo (también del detalle). Atrás lo cierra primero.
-            pendingMatches.firstOrNull()?.let { match ->
+            // Por encima de todo (también del detalle). Atrás lo cierra primero. Mientras se muestra el mensaje de
+            // bienvenida el match espera: si no, lo taparía antes de que se alcance a leer.
+            pendingMatches.firstOrNull()?.takeIf { !splashShowing }?.let { match ->
                 MatchOverlay(
                     entry = match,
                     more = pendingMatches.size - 1,
