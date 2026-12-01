@@ -1,4 +1,4 @@
--- Peli: mensaje de bienvenida compartido entre dos amigos (con cuenta).
+-- Pelis: mensaje de bienvenida compartido entre dos amigos (con cuenta).
 -- Pegar completo en Supabase > SQL Editor > Run (después de accounts.sql; no borra nada de lo anterior).
 -- Hay un solo mensaje por pareja de amigos: quien lo guarda es el autor, y lo ve la otra persona al abrir la app.
 

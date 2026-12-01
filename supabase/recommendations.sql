@@ -1,4 +1,4 @@
--- Peli: recomendar una película a un amigo (con cuenta).
+-- Pelis: recomendar una película a un amigo (con cuenta).
 -- Pegar completo en Supabase > SQL Editor > Run (después de accounts.sql; no borra nada de lo anterior).
 
 create table if not exists public.recommendations (

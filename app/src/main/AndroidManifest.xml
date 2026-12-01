@@ -16,7 +16,7 @@
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher_adaptive"
         android:roundIcon="@mipmap/ic_launcher_adaptive_round"
-        android:label="Peli"
+        android:label="Pelis"
         android:supportsRtl="true"
         android:theme="@style/Theme.Peli">
         <provider

@@ -1,4 +1,4 @@
--- Peli: tabla compartida. Pegar completo en Supabase > SQL Editor > Run.
+-- Pelis: tabla compartida. Pegar completo en Supabase > SQL Editor > Run.
 create table if not exists public.entries (
   room         text    not null check (length(room) >= 8),
   user_id      text    not null,

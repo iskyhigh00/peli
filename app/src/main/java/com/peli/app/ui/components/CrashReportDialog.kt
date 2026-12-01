@@ -53,6 +53,6 @@ fun CrashReportDialog(report: String, onShare: () -> Unit, onDismiss: () -> Unit
 @Composable
 private fun CrashReportDialogPreview() {
     PeliTheme {
-        CrashReportDialog("Peli v1.1.5 · Samsung · Android 14\nIllegalStateException: ejemplo\n  at com.peli.app.Foo.bar(Foo.kt:12)", {}, {})
+        CrashReportDialog("Pelis v1.1.5 · Samsung · Android 14\nIllegalStateException: ejemplo\n  at com.peli.app.Foo.bar(Foo.kt:12)", {}, {})
     }
 }

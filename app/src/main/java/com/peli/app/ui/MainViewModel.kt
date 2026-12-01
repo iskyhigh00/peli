@@ -932,8 +932,8 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
     fun inviteText(): String? {
         val p = profile.value
         if (p != null) {
-            return "Agrégame en Peli para comparar nuestras películas. Mi ID de amigo: " +
-                "${com.peli.app.data.FriendCodes.format(p.friend_code)}\n(Peli → Juntos → agregar amigo)"
+            return "Agrégame en Pelis para comparar nuestras películas. Mi ID de amigo: " +
+                "${com.peli.app.data.FriendCodes.format(p.friend_code)}\n(Pelis → Juntos → agregar amigo)"
         }
         return if (room.value != null) roomShareText() else null
     }
@@ -949,8 +949,8 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
 
     fun roomShareText(): String {
         val code = room.value?.let { RoomCodes.format(it) } ?: ""
-        return "Únete a mi sala en Peli para ver qué películas queremos ver juntos. Código: $code\n" +
-            "(Peli → Juntos → Tengo un código)"
+        return "Únete a mi sala en Pelis para ver qué películas queremos ver juntos. Código: $code\n" +
+            "(Pelis → Juntos → Tengo un código)"
     }
 
     /**

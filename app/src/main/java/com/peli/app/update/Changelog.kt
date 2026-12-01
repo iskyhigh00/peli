@@ -182,7 +182,7 @@ object Changelog {
             "Abajo del detalle ahora se ven el director y el reparto.",
         ),
         "1.4.6" to listOf(
-            "Nuevo filtro «Directores» (en Buscar y Descubrir): lista los directores con 3 o más películas conocidas por Peli, primero los de más películas y más premios.",
+            "Nuevo filtro «Directores» (en Buscar y Descubrir): lista los directores con 3 o más películas conocidas por Pelis, primero los de más películas y más premios.",
             "Al elegir un director se ven sus películas (con los demás filtros aplicados). Se guarda como los otros filtros hasta tocar «Quitar filtros».",
             "La lista de directores crece a medida que marcas y exploras películas.",
         ),
@@ -485,6 +485,9 @@ object Changelog {
         ),
         "2.4.1" to listOf(
             "Arreglo: si al abrir la app llegaba un match, tapaba el mensaje de bienvenida antes de poder leerlo. Ahora el match espera a que termine el mensaje.",
+        ),
+        "2.4.2" to listOf(
+            "La app cambia de nombre: de Peli a Pelis. Se actualiza encima de la anterior sin perder nada (tus películas, marcas y ajustes siguen igual).",
         ),
     )
 

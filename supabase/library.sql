@@ -1,4 +1,4 @@
--- Peli: compartir con un amigo la lista de películas de tu servidor (solo los números de TMDB, sin claves ni direcciones).
+-- Pelis: compartir con un amigo la lista de películas de tu servidor (solo los números de TMDB, sin claves ni direcciones).
 -- Pegar completo en Supabase > SQL Editor > Run (después de accounts.sql; no borra nada de lo anterior).
 -- Quien tiene el servidor la sube; su amigo (ya aceptado) la baja y las ve como «Disponible» sin tener acceso al servidor.
 

@@ -1,4 +1,4 @@
--- Peli: cuentas con Google, nombre de usuario, ID de amigo y amistades.
+-- Pelis: cuentas con Google, nombre de usuario, ID de amigo y amistades.
 -- Pegar completo en Supabase > SQL Editor > Run (después de schema.sql; no borra nada de lo anterior).
 
 -- ---------- Perfiles ----------

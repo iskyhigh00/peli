@@ -1,4 +1,4 @@
-# Peli
+# Pelis
 
 Proyecto personal de app Android (Kotlin, Jetpack Compose, Room).
 

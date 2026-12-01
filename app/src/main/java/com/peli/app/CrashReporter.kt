@@ -40,7 +40,7 @@ object CrashReporter {
         runCatching {
             File(context.filesDir, FILE).writeText(
                 buildString {
-                    appendLine("Peli v$APP_VERSION · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                    appendLine("Pelis v$APP_VERSION · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
                     appendLine(time(System.currentTimeMillis()))
                     appendLine("Origen: $source · hilo: ${thread.name}")
                     appendLine()

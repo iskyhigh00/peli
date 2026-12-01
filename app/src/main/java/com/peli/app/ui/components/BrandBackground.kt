@@ -66,6 +66,6 @@ fun BrandBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
 @Composable
 private fun BrandBackgroundPreview() {
     PeliTheme {
-        BrandBackground { Text("Peli", Modifier.align(Alignment.Center), style = MaterialTheme.typography.displaySmall) }
+        BrandBackground { Text("Pelis", Modifier.align(Alignment.Center), style = MaterialTheme.typography.displaySmall) }
     }
 }

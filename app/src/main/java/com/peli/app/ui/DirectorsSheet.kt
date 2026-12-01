@@ -64,7 +64,7 @@ fun DirectorsSheet(
         ) {
             Text("Directores", style = MaterialTheme.typography.headlineSmall)
             Text(
-                "Con ${Directors.MIN_FILMS} o más películas conocidas por Peli (las que has marcado y explorado), " +
+                "Con ${Directors.MIN_FILMS} o más películas conocidas por Pelis (las que has marcado y explorado), " +
                     "de más a menos películas y premios. La lista crece a medida que usas la app.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

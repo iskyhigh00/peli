@@ -55,7 +55,7 @@ fun RatePromptSheet(
         ) {
             Text("¿Qué nota le pones?", style = MaterialTheme.typography.headlineSmall)
             Text(
-                "«${entry.displayTitle}» — con tu nota Peli aprende mejor qué te gusta y te recomienda cosas más parecidas.",
+                "«${entry.displayTitle}» — con tu nota Pelis aprende mejor qué te gusta y te recomienda cosas más parecidas.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

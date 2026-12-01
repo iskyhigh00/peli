@@ -106,7 +106,7 @@ fun SafePickSheet(
                             )
                         }
                     }
-                    Text("Por qué Peli te la propone", style = MaterialTheme.typography.titleMedium)
+                    Text("Por qué Pelis te la propone", style = MaterialTheme.typography.titleMedium)
                     state.pick.reasons.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
                     Text(
                         "La calcula la propia app con una fórmula fija (tus notas, géneros, temas, recomendaciones de TMDB y calidad). No usa Claude ni ChatGPT y es solo una estimación: no se puede garantizar.",

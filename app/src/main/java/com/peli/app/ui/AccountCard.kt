@@ -156,7 +156,7 @@ private fun FriendsPanel(vm: MainViewModel, username: String, code: String, busy
             {
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, "Agrégame en Peli para ver qué películas podemos ver juntos. Mi ID: $code (o busca @$username)")
+                    putExtra(Intent.EXTRA_TEXT, "Agrégame en Pelis para ver qué películas podemos ver juntos. Mi ID: $code (o busca @$username)")
                 }
                 context.startActivity(Intent.createChooser(send, "Compartir mi ID"))
             },

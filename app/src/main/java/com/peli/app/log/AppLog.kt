@@ -37,7 +37,7 @@ object AppLog {
         val memoryClass = (app.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.memoryClass
         i(
             "Sesión",
-            "===== Sesión #$session · Peli v$APP_VERSION · ${Build.MANUFACTURER} ${Build.MODEL} · " +
+            "===== Sesión #$session · Pelis v$APP_VERSION · ${Build.MANUFACTURER} ${Build.MODEL} · " +
                 "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Locale.getDefault()} · " +
                 "fuente ${app.resources.configuration.fontScale}x · memoria app ${memoryClass ?: "?"} MB · " +
                 "heap máx ${Runtime.getRuntime().maxMemory() / 1_048_576} MB =====",
@@ -105,7 +105,7 @@ object AppLog {
 
     /** Encabezado + registro completo en un archivo de la caché listo para compartir. */
     fun exportFile(context: Context): File {
-        val file = File(context.cacheDir, "peli-log.txt")
+        val file = File(context.cacheDir, "pelis-log.txt")
         file.writeText(LogFormat.redact(readAll()))
         return file
     }
