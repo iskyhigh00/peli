@@ -489,6 +489,9 @@ object Changelog {
         "2.4.2" to listOf(
             "La app cambia de nombre: de Peli a Pelis. Se actualiza encima de la anterior sin perder nada (tus películas, marcas y ajustes siguen igual).",
         ),
+        "2.4.3" to listOf(
+            "En Ajustes > Mi servidor y enlaces hay un quinto listado, «Por conseguir (solo nombres)»: todas las películas que tú o tu pareja marcaron «Quiero verla» y que no están en el servidor, numeradas y solo con el nombre (en inglés, con el año), para copiar o compartir.",
+        ),
     )
 
     private const val PREFS = "peli_prefs"

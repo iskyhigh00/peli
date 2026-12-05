@@ -33,6 +33,9 @@ enum class ExportList(val label: String) {
 
     /** Las que quiero tener en mi servidor (la haya visto o no): no salen de Juntos, sino de mi marca «Quiero tenerla». */
     Own("Quiero tenerlas"),
+
+    /** Solo los nombres de todas las que alguien (yo o mi pareja) quiere ver y aún no están en el servidor. */
+    Wanted("Por conseguir"),
 }
 
 /** Los matches que entran en cada lista, sin las que ya se marcaron como disponibles. */
@@ -41,9 +44,19 @@ fun exportMatches(kind: ExportList, matches: List<Match>, hidden: Set<Int>): Lis
         ExportList.Mine -> m.iWant && !m.partnerWants
         ExportList.Partner -> !m.iWant && m.partnerWants
         ExportList.Both -> m.both
-        ExportList.Own -> false   // esta lista no sale de los matches: ver exportOwn
+        ExportList.Own, ExportList.Wanted -> false   // estas listas no salen de los matches: ver exportOwn / exportWanted
     }
 }
+
+/**
+ * Todas las que alguien (yo o mi pareja) marcó «Quiero verla» y todavía no están disponibles, por título y sin repetidas.
+ * Cuenta lo que cada persona quiere por sí misma: si mi pareja ya vio una que yo quiero, igual sale.
+ */
+fun exportWanted(mine: List<Entry>, partner: List<Entry>, hidden: Set<Int>): List<Entry> =
+    (mine + partner)
+        .filter { it.watchlist && !it.hasSeen && it.movieId !in hidden }
+        .distinctBy { it.movieId }
+        .sortedBy { it.title }
 
 /** Las marcadas «Quiero tenerla», sin las que ya están disponibles (ya las tengo), por título. */
 fun exportOwn(mine: List<Entry>, hidden: Set<Int>): List<Entry> =

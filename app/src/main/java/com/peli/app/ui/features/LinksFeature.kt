@@ -7,6 +7,7 @@ import com.peli.app.data.Repository
 import com.peli.app.data.SearchLink
 import com.peli.app.data.exportMatches
 import com.peli.app.data.exportOwn
+import com.peli.app.data.exportWanted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -22,6 +23,7 @@ class LinksFeature(
     private val repo: Repository,
     private val mine: StateFlow<List<Entry>>,
     private val matches: StateFlow<List<Match>>,
+    private val partner: StateFlow<List<Entry>>,
     private val available: StateFlow<Set<Int>>,
 ) {
     /** Plantilla del enlace de búsqueda del botón del detalle (se edita en Ajustes). */
@@ -54,8 +56,11 @@ class LinksFeature(
      */
     fun export(kind: ExportList, onResult: (String?) -> Unit) {
         val own = mine.value.associateBy { it.movieId }
-        val rows = if (kind == ExportList.Own) exportOwn(mine.value, available.value)
-        else exportMatches(kind, matches.value, available.value).map { it.entry }
+        val rows = when (kind) {
+            ExportList.Own -> exportOwn(mine.value, available.value)
+            ExportList.Wanted -> exportWanted(mine.value, partner.value, available.value)
+            else -> exportMatches(kind, matches.value, available.value).map { it.entry }
+        }
         env.launch(Dispatchers.IO) {
             val items = coroutineScope {
                 rows.map { e ->
@@ -66,7 +71,13 @@ class LinksFeature(
                     }
                 }.awaitAll()
             }
-            val text = SearchLink.listWithYears(template.value, items).takeIf { it.isNotEmpty() }?.let { SearchLink.numbered(it) }
+            val text = if (kind == ExportList.Wanted) {
+                // Solo los nombres (sin enlaces), con el año para distinguir películas de igual título.
+                items.map { (title, year) -> if (year.isNullOrBlank()) title else "$title ($year)" }
+                    .takeIf { it.isNotEmpty() }?.let { SearchLink.numbered(it) }
+            } else {
+                SearchLink.listWithYears(template.value, items).takeIf { it.isNotEmpty() }?.let { SearchLink.numbered(it) }
+            }
             withContext(Dispatchers.Main) { onResult(text) }
         }
     }
